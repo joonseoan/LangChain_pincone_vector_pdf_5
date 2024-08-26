@@ -1,3 +1,6 @@
+from langchain.document_loaders import PyPDFLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+
 def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     """
     Generate and store embeddings for the given pdf
@@ -15,4 +18,16 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     create_embeddings_for_pdf('123456', '/path/to/pdf')
     """
 
-    pass
+    # text splitter into manageable chunks (It is like CharacterTextSplitter)
+    text_splitter = RecursiveCharacterTextSplitter(
+        # 500 characters at a time and 
+        chunk_size=500,
+        # 100 character overlap between each chunk of text 
+        chunk_overlap=100,
+    )
+
+    # will pass an argument for the path of the PDF file on hour hard drive.
+    loader = PyPDFLoader(pdf_path)
+    docs = loader.load_and_split(text_splitter)
+
+    print(docs)
