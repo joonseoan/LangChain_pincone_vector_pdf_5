@@ -1,0 +1,46 @@
+We used vector database, Chroma before. However it works only in the local device.
+For better use of the vector db, we will use the cloud-based hosting vector database, Pinecone.
+
+1. Sign up for an account
+2. Create an index + API key
+  After login, there is a prompt `Welcome to your project` and `Create Index`.
+  Again, we can think of index as being like this collection or the place where all of our vectors
+  get stored.
+
+  1) click `Create Index`
+  2) enter index name 'docs' (anything)
+  3) In `configuration`, we can find `Dimensions`
+     We spoke about vectors previously and these embeddings, we said that these embeddings is a big, long
+     list of numbers and in general those numbers again range from negative one to one depending upon the
+     embeddings algorithm that we are using. These vectors or these embeddings are gonna have a different number
+     of elements inside them. We are currently using OpenAI. So we are using algorithm provided by OpenAI to
+     generate our embeddings. And whenever we use that very particular algorithm, we get back vectors of length
+     1,536. (Please remember this.). If we use an different vector algorithm (, not openAI), we need to find the
+     algorithm length number in its document.
+
+     For Cloud provider, please use AWS. It is only for free.
+     For Region, Virginia us-east-1
+
+     Then, click `Create Index`
+  
+  4) In the left menu bar, click `API keys`. If it is not available,  we can create a new API key BTW.
+
+3. Add env variables to .env file
+  1) Copy and paste the API key to PINECONE_API_KEY.
+  2) Copy and paste Region to PINECONE_ENV_NAME (Don't be confused)
+  3) Copy and paste Index name `docs` to PINECONE_INDEX_NAME
+
+4. Install the pinecone client
+
+
+5. Create client and wrap it up with LangChain
+  Wrap it up means that we are going to create a Pinecone client and the embedding object and
+  LangChain provides the handlers to wrap up this Pinecone client (LangChain Pinecone Wrapper) and
+  to handle OpenAPI Embedding object.
+
+
+
+  start with:
+  1) openai embeddings object: app/chat/embeddings
+  2) pinecone vector store: app/chat/vector_store
+
