@@ -62,5 +62,20 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     # Adding docs to the vector_store with embeddings
     # It is similar with Chroma. When we have docs, we pass in this list of Documents into vector_store (Pinecone)
     # Then this vector_store is gonna use the embeddings object we created for it.
+
+    # Upload the pdf file again. and then go to pinecone docs. Click `Docs` and then find the pinecone console.
+    # Same thing in print(docs) but we can find additional attribute `source` in each record. The source is like path above
+    # but it is temporary space that is not required now.
+
+    # The issue is that the uploading stops at the point of 80% for a while and then loading again.
+    # The reason is that we are adding that list of `Document` above into our vector store.
+    # And again, whenever we add in documents, we first need to take each individual document, generate embeddings
+    # and get the embeddings back from the OpenAPI. That embedding generating process takes a little bit of time.
+    # Right now adding this file into the vector store generates 35 embeddings. (We can't adust this embedding generating time)
+    # We should fix this on the UX.
+
+    # Python Server takes a job (uploading file and generating embeddings)
+    # Then `Message Broker`, Redis will organize the jobs (in real world, there are many multiples jobs are coming in)
+    # in order and send the jobs to `Workers`
     vector_store.add_documents(docs)
 
