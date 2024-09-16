@@ -77,5 +77,11 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     # Python Server takes a job (uploading file and generating embeddings)
     # Then `Message Broker`, Redis will organize the jobs (in real world, there are many multiples jobs are coming in)
     # in order and send the jobs to `Workers`
+
+    # We are going to use a lib `Celery` to manage everything about our jobs from python server to worker.
+    """
+        Python server (interfacing with Celery) ---- job ----> Message Broker, Redis  ----> (interfacing with Celery) Worker
+    """
+    
     vector_store.add_documents(docs)
 

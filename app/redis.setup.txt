@@ -1,4 +1,5 @@
 https://www.udemy.com/course/chatgpt-and-langchain-the-complete-developers-masterclass/learn/lecture/40276734#content
+https://redis.io/docs/getting-started/installation/install-redis-on-linux/ (Official site)
 
 Run the following commands:
 
