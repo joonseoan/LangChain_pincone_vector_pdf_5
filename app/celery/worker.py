@@ -1,3 +1,4 @@
+# worker setup (need to take a look at document)
 from app.web import create_app
 
 # creating celery app

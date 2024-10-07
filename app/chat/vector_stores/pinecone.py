@@ -16,6 +16,8 @@ pinecone.Pinecone(
 
 # `LangChain Wrapper` to wrap up the pinecone client
 # We already have `pinecone index` (docs) in Pinecone server (We do not need to create it again)
+# It is created pinecone server when we setup in that website.
+
 # **** So now it wraps up Pinecone Vector DB and Embeddings object created in embeddings
 vector_store = Pinecone.from_existing_index(
   # pinecone index (docs)

@@ -32,13 +32,10 @@ For better use of the vector db, we will use the cloud-based hosting vector data
 
 4. Install the pinecone client
 
-
 5. Create client and wrap it up with LangChain
   Wrap it up means that we are going to create a Pinecone client and the embedding object and
   LangChain provides the handlers to wrap up this Pinecone client (LangChain Pinecone Wrapper) and
   to handle OpenAPI Embedding object.
-
-
 
   start with:
   1) openai embeddings object: app/chat/embeddings

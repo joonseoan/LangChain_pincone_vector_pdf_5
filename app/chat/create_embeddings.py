@@ -79,9 +79,37 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     # in order and send the jobs to `Workers`
 
     # We are going to use a lib `Celery` to manage everything about our jobs from python server to worker.
+
     """
-        Python server (interfacing with Celery) ---- job ----> Message Broker, Redis  ----> (interfacing with Celery) Worker
+        1. Python server (interfacing with Celery) ---->
+
+        The server is going to create a little object referred to as a job (We could think of a job as being a little bit of JSON) that
+        describes some process that we need to run. For instance, `please generate embeddings and store them in our vector store fore file`
+        
+        2. job ----> 
+        
+        The message broker is usually something that we are not going to build it by ourselves. Usually we are going to use, not build.
+        We will use Redis. This message will take the job and then send it over to `Worker`
+        
+        3. Message Broker, Redis  ----> 
+        
+        The worker is a separate python program we are going to run. As soon as job shows up,
+        the work brings an action that reads the job and says, `Oh ok. I need to find the files, spice.pdf`.
+        The worker is going to execute the job.
+
+        4. (interfacing with Celery) Worker
+    """
+
+    """
+        After installing redis,
+        Use 3 terminals:
+        1. one for the server: inv dev
+        2. another one for reds: redis-server
+        3. the other one for worker: inv devworker
     """
     
+
+    
+    # uploading the file to pinecone
     vector_store.add_documents(docs)
 
