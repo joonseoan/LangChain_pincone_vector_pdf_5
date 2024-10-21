@@ -34,6 +34,18 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     loader = PyPDFLoader(pdf_path)
     docs = loader.load_and_split(text_splitter)
 
+    # Re organizing `docx` to handle multiple pdf file.
+    # we do not need to handle `source` which is harddisk location which is meaning less
+    for doc in docs:
+        doc.metadata = {
+            "page": doc.metadata["page"],
+            "text": doc.page_content,
+            # Add pdf id from PDF generator to recognize each pdf file we upload.
+            # Now go to pinecone website, and we can find the `pdf_id` there for the new vector.
+            # Then we can do similarity search from user input for each pdf file.
+            "pdf_id": pdf_id,
+        }
+
     """
         For example `docs`
         [
@@ -83,21 +95,26 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     """
         1. Python server (interfacing with Celery) ---->
 
-        The server is going to create a little object referred to as a job (We could think of a job as being a little bit of JSON) that
-        describes some process that we need to run. For instance, `please generate embeddings and store them in our vector store fore file`
+        The `server` is going to create a little object referred to as a job (We could think of a job as being a little bit of JSON) that
+        describes some process that we need to run. For instance, `please generate embeddings and store them in our vector store for the pdf file`
         
         2. job ----> 
         
-        The message broker is usually something that we are not going to build it by ourselves. Usually we are going to use, not build.
+        The `message broker`, celery, is usually something that we are not going to build it by ourselves. Usually we are going to use, not build.
         We will use Redis. This message will take the job and then send it over to `Worker`
         
         3. Message Broker, Redis  ----> 
         
         The worker is a separate python program we are going to run. As soon as job shows up,
-        the work brings an action that reads the job and says, `Oh ok. I need to find the files, spice.pdf`.
+        the worker brings an action that reads the job and says, `Oh ok. I need to find the files, spice.pdf`.
         The worker is going to execute the job.
 
         4. (interfacing with Celery) Worker
+
+        [Summary]
+        By using worker, rather than to generate all the embeddings immediately, we are going to instead receive the file
+        as an upload, and then we are going to queue up a uploading job, and in the meantime,
+        send that over to the worker, and the tell the worker that needs to generate all those embedding.
     """
 
     """
@@ -106,6 +123,10 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
         1. one for the server: inv dev
         2. another one for reds: redis-server
         3. the other one for worker: inv devworker
+
+        go to web -> views -> pdf.views.py and fin `def upload_file(file_id, file_path, file_name):`
+        we need to modify `process_document(pdf.id)`.
+
     """
     
 

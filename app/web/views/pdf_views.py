@@ -20,14 +20,18 @@ def list():
 @login_required
 @handle_file_upload
 def upload_file(file_id, file_path, file_name):
+    # receives upload
     res, status_code = files.upload(file_path)
     if status_code >= 400:
         return res, status_code
 
+    # we create a record inside the database
     pdf = Pdf.create(id=file_id, name=file_name, user_id=g.user.id)
 
-    # TODO: Defer this to be processed by the worker
-    process_document(pdf.id)
+    # `delay` is the one we should do to use job, celery, and worker
+    # instead of immediately building the pdf file.
+    # Please take a look at `@shared_task()` from celery in process_document
+    process_document.delay(pdf.id)
 
     return pdf.as_dict()
 
