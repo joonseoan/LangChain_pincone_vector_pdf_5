@@ -30,17 +30,18 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
         chunk_overlap=100,
     )
 
+
     # will pass an argument for the path of the PDF file on our hard drive.
     loader = PyPDFLoader(pdf_path)
     docs = loader.load_and_split(text_splitter)
 
-    # Re organizing `docx` to handle multiple pdf file.
+    # Re organizing `docs` to handle multiple pdf file.
     # we do not need to handle `source` which is harddisk location which is meaning less
     for doc in docs:
         doc.metadata = {
             "page": doc.metadata["page"],
             "text": doc.page_content,
-            # Add pdf id from PDF generator to recognize each pdf file we upload.
+            # Add `pdf_id` from PDF generator to recognize each pdf file (when they are multiple files) we upload.
             # Now go to pinecone website, and we can find the `pdf_id` there for the new vector.
             # Then we can do similarity search from user input for each pdf file.
             "pdf_id": pdf_id,
@@ -84,11 +85,10 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     # And again, whenever we add in documents, we first need to take each individual document, generate embeddings
     # and get the embeddings back from the OpenAPI. That embedding generating process takes a little bit of time.
     # Right now adding this file into the vector store generates 35 embeddings. (We can't adust this embedding generating time)
-    # We should fix this on the UX.
-
+   
     # Python Server takes a job (uploading file and generating embeddings)
     # Then `Message Broker`, Redis will organize the jobs (in real world, there are many multiples jobs are coming in)
-    # in order and send the jobs to `Workers`
+    # in order and send the jobs to `Workers` which is Celery here.
 
     # We are going to use a lib `Celery` to manage everything about our jobs from python server to worker.
 
@@ -100,7 +100,7 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
         
         2. job ----> 
         
-        The `message broker`, celery, is usually something that we are not going to build it by ourselves. Usually we are going to use, not build.
+        The `message broker`, is usually something that we are not going to build it by ourselves. Usually we are going to use, not build.
         We will use Redis. This message will take the job and then send it over to `Worker`
         
         3. Message Broker, Redis  ----> 
@@ -124,7 +124,7 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
         2. another one for reds: redis-server
         3. the other one for worker: inv devworker
 
-        go to web -> views -> pdf.views.py and fin `def upload_file(file_id, file_path, file_name):`
+        go to web -> views -> pdf.views.py and find `def upload_file(file_id, file_path, file_name):`
         we need to modify `process_document(pdf.id)`.
 
     """
