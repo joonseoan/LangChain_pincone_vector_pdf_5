@@ -28,8 +28,8 @@ vector_store = Pinecone.from_existing_index(
 
 """
 In LangChain, a retriever is a component that fetches relevant information or documents in response to a query. 
-The retriever's role is to connect the user's question or input with relevant data from such as databases, vector stores, or document
-collections.
+The retriever's role is to connect the user's question or input with relevant data from 
+such as databases, vector stores, or document, collections.
 
 This makes it essential for various tasks in applications like chatbots, search engines, and question-answering systems, 
 where retrieving the right information quickly is crucial.
@@ -52,6 +52,8 @@ In LangChain, you can configure different retriever types based on your use case
 
 3) Hybrid Retrievers: Combine keyword and similarity-based approaches for broader, more flexible searches.
 """
+
+# By using "pdf_id" we can scope the retriever to find the right answer from the user input.
 def build_retriever(chat_args):
   search_kwargs = { "filter": { "pdf_id": chat_args.pdf_id }}
   return vector_store.as_retriever(
