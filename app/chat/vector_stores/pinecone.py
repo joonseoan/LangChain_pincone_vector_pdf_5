@@ -26,6 +26,7 @@ vector_store = Pinecone.from_existing_index(
   embeddings,
 )
 
+
 """
 In LangChain, a retriever is a component that fetches relevant information or documents in response to a query. 
 The retriever's role is to connect the user's question or input with relevant data from 

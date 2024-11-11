@@ -28,6 +28,7 @@ def upload_file(file_id, file_path, file_name):
     # we create a record inside the database
     pdf = Pdf.create(id=file_id, name=file_name, user_id=g.user.id)
 
+    # It creates embeddings by calling `create_embeddings_for_pdf` linked to Pincone
     # `delay` is the one we should do to use job, celery, and worker
     # instead of immediately building the pdf file.
     # Please take a look at `@shared_task()` from celery in process_document

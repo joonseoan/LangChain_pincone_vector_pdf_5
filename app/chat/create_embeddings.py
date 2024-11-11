@@ -7,19 +7,19 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     print('pdf_path: ', pdf_path)  # pdf_path:  /tmp/tmpnhmd2up3/1ed8dbd7-0f29-4536-892b-551da8fbf512
 
     """
-    Generate and store embeddings for the given pdf
+        Generate and store embeddings for the given pdf
 
-    1. Extract text from the specified PDF.
-    2. Divide the extracted text into manageable chunks.
-    3. Generate an embedding for each chunk.
-    4. Persist the generated embeddings.
+        1. Extract text from the specified PDF.
+        2. Divide the extracted text into manageable chunks.
+        3. Generate an embedding for each chunk.
+        4. Persist the generated embeddings.
 
-    :param pdf_id: The unique identifier for the PDF.
-    :param pdf_path: The file path to the PDF.
+        :param pdf_id: The unique identifier for the PDF.
+        :param pdf_path: The file path to the PDF.
 
-    Example Usage:
+        Example Usage:
 
-    create_embeddings_for_pdf('123456', '/path/to/pdf')
+        create_embeddings_for_pdf('123456', '/path/to/pdf')
     """
 
     # text splitter into manageable chunks (It is like CharacterTextSplitter)
@@ -34,18 +34,6 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
     # will pass an argument for the path of the PDF file on our hard drive.
     loader = PyPDFLoader(pdf_path)
     docs = loader.load_and_split(text_splitter)
-
-    # Re organizing `docs` to handle multiple pdf file.
-    # we do not need to handle `source` which is harddisk location which is meaning less
-    for doc in docs:
-        doc.metadata = {
-            "page": doc.metadata["page"],
-            "text": doc.page_content,
-            # Add `pdf_id` from PDF generator to recognize each pdf file (when they are multiple files) we upload.
-            # Now go to pinecone website, and we can find the `pdf_id` there for the new vector.
-            # Then we can do similarity search from user input for each pdf file.
-            "pdf_id": pdf_id,
-        }
 
     """
         For example `docs`
@@ -64,6 +52,18 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
 
         `docs` is a list that consists of Document that is chunked above.
     """
+
+    # Re organizing `docs` to handle multiple pdf file.
+    # we do not need to handle `source` which is harddisk location which is meaning less
+    for doc in docs:
+        doc.metadata = {
+            "page": doc.metadata["page"],
+            "text": doc.page_content,
+            # Add `pdf_id` from PDF generator to recognize each pdf file (when they are multiple files) we upload.
+            # Now go to pinecone website, and we can find the `pdf_id` there for the new vector.
+            # Then we can do similarity search from user input for each pdf file.
+            "pdf_id": pdf_id,
+        }
     
 
     print(docs)
@@ -126,11 +126,9 @@ def create_embeddings_for_pdf(pdf_id: str, pdf_path: str):
 
         go to web -> views -> pdf.views.py and find `def upload_file(file_id, file_path, file_name):`
         we need to modify `process_document(pdf.id)`.
-
     """
     
 
-    
     # uploading the file to pinecone
     vector_store.add_documents(docs)
 

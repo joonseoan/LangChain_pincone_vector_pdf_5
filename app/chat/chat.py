@@ -1,11 +1,13 @@
 # After step 1), 2), 3)
 from langchain.chains import ConversationalRetrievalChain
-
 from app.chat.models import ChatArgs
+
+# [build]
 from app.chat.vector_stores.pinecone import build_retriever
 # After step 1), 2), 3)
 from app.chat.llms.chatopenai import build_llm
 from app.chat.memories.sql_memory import build_memory
+
 
 # chat_args: who are trying to generate some text for.
 # it includes conversation_id, pdf_id, metadata, and streaming flag.
