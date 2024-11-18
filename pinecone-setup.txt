@@ -1,3 +1,17 @@
+[Bulk Text Generation vs Streaming Text Generation]
+
+Bulk Text Generation : It is a synchronized text generation.
+When python server requests the answer to LLM by implementing langchain,
+the server should wait until the LLM responses the input prompt. (It is vary slow)
+
+Streaming Text Generation is a sort of asynchronous work. We are gonna tell it to stream the response back to us.
+In streaming mode, this LLM is going to generate little chunks of text one at a time. So maybe the first chunk is just
+created and delivered to the Python server. And as it generates each little bit of chunk of text, and it is gonna send it back 
+to the Python server separately. The Python server also deliver each text chunk to the browser and each chunk will be immediately
+displayed in the screen. So the user immediately get the first chunk in a very short time.
+
+
+
 We used vector database, Chroma before. However it works only in the local device.
 For better use of the vector db, we will use the cloud-based hosting vector database, Pinecone.
 

@@ -23,8 +23,11 @@ class SqlMessageHistory(BaseChatMessageHistory, BaseModel):
 
   def add_message(self, message):
     return add_message_to_conversation(
+      # conversation_id
       conversation_id=self.conversation_id,
+      # human / ai
       role=message.type,
+      # message
       content=message.content,
     )
   

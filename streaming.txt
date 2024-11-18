@@ -1,0 +1,27 @@
+1. LLMs are happy to stream.
+2. However, Chains are unhappy and do not want to stream!
+
+"""
+[What is Stream]
+
+In LangChain, a stream refers to a method of processing or interacting with data incrementally, typically in real-time 
+or as it becomes available. 
+Streams are especially useful for managing large datasets, long-running processes, or continuous input/output flows without waiting for the complete result.
+
+[Context of Streams in LangChain]
+
+Output Generation from Language Models:
+
+Streaming responses from large language models (LLMs) like OpenAI's GPT.
+Instead of waiting for the entire response, the output is sent in chunks (bit by bit or chunk by chunk) as it is generated.
+This improves responsiveness and enhances user experience, especially for conversational AI.
+
+Data Processing Pipelines:
+
+Incrementally processing large datasets or documents.
+Useful in workflows where data arrives continuously, such as logs, IoT devices, or API streams.
+Real-Time Applications:
+
+For building real-time applications like chatbots or assistants where user interactions demand immediate feedback.
+
+"""
