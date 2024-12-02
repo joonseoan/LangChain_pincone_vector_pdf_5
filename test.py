@@ -9,39 +9,71 @@ from langchain.prompts import ChatPromptTemplate
 from langchain.chains import LLMChain
 from langchain.callbacks.base import BaseCallbackHandler
 from dotenv import load_dotenv
-from langchain_core.outputs import ChatGenerationChunk, GenerationChunk
+
+from langchain_core.outputs import ChatGenerationChunk, GenerationChunk, LLMResult
 from langchain_core.runnables.config import RunnableConfig
+
 # Python has Queue logic by itself
 from queue import Queue
 # Concurrency
 from threading import Thread
 
-
 load_dotenv()
 
-queue = Queue()
+# 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+# queue = Queue()
 
 # To avoid `LLMChain` does not receive chunk from `ChatOpenAI`.
-# It should be used in `ChatOpenAI`
+# There should be overloads of the methods to be used in `ChatOpenAI` server
 class StreamingHandler(BaseCallbackHandler):
+  def __init__(self, queue: Queue):
+    self.queue = queue
+
+  # [Receive token = chunk from `ChatOpenAI`]
+  # Receive streaming chunk by invoke callback call in `ChatOpenAI`
   def on_llm_new_token(self, token: str, **kwargs):
-    # we have response token from OpenAI
-    # and each str should be placed in queue
+    # 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+    self.queue.put(token)
+
+    # 1)
+    # we have response `token` from OpenAI server
+    # and each token's str should be placed in queue
     # print(token)
     # Please remember that queue is first in first out
-    queue.put(token)  # add the first, second, third index .....
+    # queue.put(token)  # add the first, second, third index .....
+
+  # [End of response]
+  # OpenAI server will call this `on_llm_end` method when it finishes the response.
+  # We generate the indication / signal when we need to finish the response from the OpenAI server
+  # We will put `None` in the response as an end signal. We can put any other thing like special string
+  # instead of `None`.
+  def on_llm_end(self, response, **kwargs):
+    # 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+    self.queue.put(None)
+
+    # 1)
+    # queue.put(None)
+
+  # [End of response in Error]
+  # When there is an error in OpenAI
+  def on_llm_error(self, error, **kwargs):
+    # 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+    self.queue.put(None)
+
+    #1)
+    # queue.put(None)
     
 
-
 # Should streaming true.
-# `string=True` controls how OpenAI responds
-# which means that it forces OpenAI to stream to LangChain.
+# `string=True` controls how OpenAI responds with `streaming` chunk to the chain.
 # It does not impact on the result btw because it only works from OpenAI to LangChain (in response).
 # The client still see the no chunk as long as we use `chat(messages)` below.
 chat = ChatOpenAI(
   streaming=True,
-  callbacks=[StreamingHandler()]
+  # 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+  # callbacks=[StreamingHandler()]
 )
+
 
 # without importing many codes here (It is a short-cut way)
 prompt = ChatPromptTemplate.from_messages([
@@ -55,7 +87,8 @@ prompt = ChatPromptTemplate.from_messages([
 messages = prompt.format_messages(content="tell me a joke")
 
 # show us message with a template, `ChatPromptTemplate`
-# print(messages)
+print(messages)  # [HumanMessage(content='tell me a joke')]
+
 
 # [IMPORTANT]
 # Unlike other language, we can call an instance as through it were a function.
@@ -67,7 +100,7 @@ messages = prompt.format_messages(content="tell me a joke")
 
 # Output will be "generator": `<generator object BaseChatModel.stream at 0x785763e03b60>`
 # "generator" is like a for loop that allows us to receive little chunks of information.
-# output= chat.stream(messages)
+# output = chat.stream(messages)
 
 # for chunk_message in output:
 #   # chunk_message.content format
@@ -119,15 +152,17 @@ messages = prompt.format_messages(content="tell me a joke")
 # print(output)
 
 
-# 3) By using Chain with Callback
+# 3) By using Chain with Callback (Asynchronous way)
 # So to avoid this issue from `LLMChain`, we will use a callback function, `StreamingHandler`
-# which implements the `on_llm_new_token` method in `ChatOpenAI`. (Please fin the code above).
+# which implements the `on_llm_new_token` method in `ChatOpenAI`. (Please find the code above).
 # Once again it should be used in `ChatOpenAI`
+
 # chain = LLMChain(llm=chat, prompt=prompt)
 # output = chain("Tell me a joke")
 
-# # even with `steam`, it does not work chunk by chunk. It still works in a synchronous way.
-# # However, if we use callback with `StreamingHandler`, we can see it works in chunk by chunk. 
+# even with `steam`, it does not work chunk by chunk. It still works in a synchronous way.
+# However, if we use callback with `StreamingHandler`, we can see it works in chunk by chunk.
+
 # output = chain.stream(input={"content": "tell me a joke"})
 
 # for output_message in output:
@@ -136,8 +171,17 @@ messages = prompt.format_messages(content="tell me a joke")
 # print(output)
 
 
+# It still works in the same way
+"""
+# chain = LLMChain(llm=chat, prompt=prompt)
+# output = chain("Tell me a joke")
+"""
+# output = chain('Tell me about a joke')
+# print(output)
+
+
 # Now we need to change the format from Chain. It should use a format <generator> like the one without Chain.
-# which means that the current output is still object, noa a string like the one `<generator>`. (We can get string in generator)
+# which means that the current output is still object, not a string like the one `<generator>`. (We can get string in generator)
 # Hence, we need to get the way of string
 
 # 4) Get string format
@@ -149,14 +193,6 @@ messages = prompt.format_messages(content="tell me a joke")
 
 # chain = StreamingChain(llm=chat, prompt=prompt)
 # chain.stream('afasfasdf')
-
-# It still works in the same way
-"""
-# chain = LLMChain(llm=chat, prompt=prompt)
-# output = chain("Tell me a joke")
-"""
-# output = chain('Tell me about a joke')
-# print(output)
 
 # step 2) `stream` method to return `<generator>` like the one without Chain
 # By using `yield` keyword, we can get `<generator>`.
@@ -221,28 +257,74 @@ messages = prompt.format_messages(content="tell me a joke")
 
 
 # step 5) Threading LLMChain to avoid waiting for the full response
-class StreamingChain(LLMChain):
-  def stream(self, input):
-    # For threading, we need to use separate function
-    # To run `LLMChain` (Language model)
-    def task():
-      self(input)
-    
-    # When I review, need to review Python Thread!!!! ------------------> IMPORTANT
-    # It is kind of I am starting a function and then I will do different work.??????????
+# class StreamingChain(LLMChain):
+#   def stream(self, input):
+#     # step 7) Isolating LLMChain to each user
+#     # To isolate `Queue` and `StreamingHandler` for each user, we need to create the new instance for each user.
+#     # Otherwise, `Queue` and `StreamingHandler` will be shared to all the user.
+#     queue = Queue()
+#     # StreamingHandler will be initialize with `queue`, an instance variable.
+#     handler = StreamingHandler(queue)
 
-    # As soon as it start, almost separate program is gonna start up.
-    # It is gonna execute that `def task()` alone. And then meanwhile,
-    # in our main program, we are going to move onto the while loop below.
-    # Now we can see there is no delay to get the response
+
+#     # For threading, we need to use separate function
+#     # To run `LLMChain` (Language model)
+#     def task():
+#       # Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
+#       # we need to implement callback here instead of the one `ChatOpenAI`.
+#       # SteamingChain's task function can implement callback for `ChatOpenAI`
+#       self(input, callbacks=[handler])
+    
+#     # When I review, need to review Python Thread!!!! ------------------> IMPORTANT
+#     # It is kind of I am starting a function and then I will do different work.??????????
+
+#     # As soon as it start, almost separate program is gonna start up.
+#     # It is gonna execute that `def task()` alone. It is lower priority. And then meanwhile,
+#     # in our main program, we are going to move onto the while loop below which is higher priority.
+#     # Now we can see there is no delay to get the response because Thread will be interrupted in a while of `while` loop.
+#     Thread(target=task).start()
+
+#     while True:
+#       token = queue.get()
+#       # print("token", token)
+#       # step 6) End while loop by implementing `on_llm_end` above in Streaming Handler
+#       if token is None:
+#         break
+#       # What is yield???????????/
+#       yield token
+
+
+# step 8)
+# Using Mixin to be used for different Chain like LLMChain, ConversationalChain, etc.
+class StreamableChain(LLMChain):
+  def stream(self, input):
+    queue = Queue()
+    handler = StreamingHandler(queue)
+
+    def task():
+      self(input, callbacks=[handler])
+    
     Thread(target=task).start()
 
     while True:
       token = queue.get()
-      # print("token", token)
+
+      if token is None:
+        break
+
       yield token
 
-    
+
+# By using Mixin
+# StreamingChain extends StreamableChain extends LLMChain
+# So StreamableChain can have different parents
+class StreamingChain(StreamableChain, LLMChain):
+  pass
+
+
+# Then we can find another class, using StreamableChain.
+# class StreamingConversationalRetrievalChain(StreamableChain, ConversationalRetrievalChain):
+#   pass
 
 chain = StreamingChain(llm=chat, prompt=prompt)
 
