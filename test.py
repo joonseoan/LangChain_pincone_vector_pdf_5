@@ -143,7 +143,7 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 # chain = LLMChain(llm=chat, prompt=prompt)
 # output = chain("Tell me a joke")
 
-# even with `steam`, it does not work chunk by chunk. It still works in a synchronous way.
+# even with `stream`, it does not work chunk by chunk. It still works in a synchronous way.
 # output = chain.stream(input={"content": "tell me a joke"})
 
 # for output_message in output:
@@ -184,7 +184,11 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 # which means that the current output is still object, not a string like the one `<generator>`. (We can get string in generator)
 # Hence, we need to get the way of string
 
+
 # 4) Get string format
+# Run LLMChain to interact with `StreamingHandler` that receives the response from OpenAI
+
+
 # step 1) Make a subclass from `LLMChain` and override `stream` method
 # class StreamingChain(LLMChain):
 #   def stream(self, input):
@@ -193,6 +197,7 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 
 # chain = StreamingChain(llm=chat, prompt=prompt)
 # chain.stream('afasfasdf')
+
 
 # step 2) `stream` method to return `<generator>` like the one without Chain
 # By using `yield` keyword, we can get `<generator>`.
@@ -203,6 +208,7 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
     
 
 # chain = StreamingChain(llm=chat, prompt=prompt)
+
 
 # for output in chain.stream('afadsf'):
 #   # hi
@@ -215,7 +221,7 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 #   def stream(self, input):
 #     # self is the reference of this class. It is special thing that is same as "we can call instance" above.
 #     # Therefore it is like `self.__call__(input)`
-#     # It is to run `chain` by itself in this class
+#     # It is to run LLM `chain` by itself in this class
 #     # because we created this subclass but it does not directly call `LLMChain`
 #     message = self(input)
 #     print(message) # {'content': 'tell me a joke', 'text': "Why don't scientists trust atoms?\n\nBecause they make up everything!"}
@@ -245,7 +251,6 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 #       token = queue.get()
 #       # print("token", token)
 #       yield token
-
     
 
 # chain = StreamingChain(llm=chat, prompt=prompt)
@@ -265,7 +270,6 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 #     queue = Queue()
 #     # StreamingHandler will be initialize with `queue`, an instance variable.
 #     handler = StreamingHandler(queue)
-
 
 #     # For threading, we need to use separate function
 #     # To run `LLMChain` (Language model)
@@ -326,9 +330,9 @@ class StreamingChain(StreamableChain, LLMChain):
 # class StreamingConversationalRetrievalChain(StreamableChain, ConversationalRetrievalChain):
 #   pass
 
+
 chain = StreamingChain(llm=chat, prompt=prompt)
 
 
 for output in chain.stream(input={"content": "tell me a joke"}):
-  # pass
   print(output)
