@@ -9,7 +9,7 @@ class StreamingHandler(BaseCallbackHandler):
 
   # [Receive token = chunk from `ChatOpenAI`]
   # Receive streaming chunk by invoke callback call in `ChatOpenAI`
-  def on_llm_new_token(self, token: str, **kwargs):
+  def on_llm_new_token(self, token, **kwargs):
     # 2) Since we setup `self.queue` to isolate StreamingHandler and Queue for each user
     self.queue.put(token)
 

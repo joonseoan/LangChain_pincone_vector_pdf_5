@@ -1,11 +1,10 @@
 from threading import Thread
-from langchain.chains import LLMChain
 from app.chat.callbacks.stream import StreamingHandler
 from queue import Queue
 from flask import current_app
 
 
-class StreamableChain(LLMChain):
+class StreamableChain:
   def stream(self, input):
     queue = Queue()
     handler = StreamingHandler(queue)
@@ -17,6 +16,7 @@ class StreamableChain(LLMChain):
       app_context.push()
       self(input, callbacks=[handler])
     
+    # `args=[current_app.app_context()` is only for Flask lib
     Thread(target=task, args=[current_app.app_context()]).start()
 
     while True:

@@ -300,7 +300,7 @@ print(messages)  # [HumanMessage(content='tell me a joke')]
 
 # step 8)
 # Using Mixin to be used for different Chain like LLMChain, ConversationalChain, etc.
-class StreamableChain(LLMChain):
+class StreamableChain:
   def stream(self, input):
     queue = Queue()
     handler = StreamingHandler(queue)

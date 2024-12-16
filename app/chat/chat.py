@@ -28,27 +28,21 @@ def build_chat(chat_args: ChatArgs):
     memory = build_memory(chat_args)
 
     # 2) With using streaming
-    # return StreamingConversationalRetrievalChain(
-    #     llm=llm,
-    #     memory=memory,
-    #     retriever=retriever
-    # )
-
-    # ----------------------- 
-    # 1) Next week I need to fix network error from the code below
-    # 2) Review 111 again about Thread and Flask issue
-    # 3) go to lecture 112
-    # ------------------------
+    return StreamingConversationalRetrievalChain.from_llm(
+        llm=llm,
+        memory=memory,
+        retriever=retriever
+    )
 
     # 1) Without streaming
     # we are going use class method `from_llm`
     # but it is not using `streaming`.
 
-    return ConversationalRetrievalChain.from_llm(
-        llm=llm,
-        memory=memory,
-        retriever=retriever,
-    )
+    # return ConversationalRetrievalChain.from_llm(
+    #     llm=llm,
+    #     memory=memory,
+    #     retriever=retriever,
+    # )
 
 
 # 2) Organize and persist messages + conversations
