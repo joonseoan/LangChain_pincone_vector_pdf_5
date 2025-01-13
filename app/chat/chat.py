@@ -1,3 +1,5 @@
+# To avoid `Condense Question Chain`
+from langchain.chat_models import ChatOpenAI
 # After step 1), 2), 3)
 from langchain.chains import ConversationalRetrievalChain
 from app.chat.models import ChatArgs
@@ -24,12 +26,54 @@ def build_chat(chat_args: ChatArgs):
     retriever =  build_retriever(chat_args)
 
     # After step 1), 2), 3)
+    # First LLM with `streaming=True` to use `Combined Docs Chain` only
     llm = build_llm(chat_args)
+
+    # Second LLM with `streaming=False`, not to use `Condense Question Chain`
+    # Streaming false to avoid `Condense Question Chain`
+    condense_question_llm = ChatOpenAI(streaming=False)
     memory = build_memory(chat_args)
 
+    # Next week!!!!!!!!!!!!!!!!!!!!!1
+    # What is retriever, what is chain? where they are working, app? langchain? or LLM?
+    # What is prompt? What is streamable chain, what is handler in LangChain, what is StreamingHandler?
+    # Review `Streaming` section again with `test.py`.
+
     # 2) With using streaming
+    # `ConversationalRetriever` works differently depending on whether or not
+    # this is the first message of the conversation. In the first message of the conversation,
+    # we skip over the `Condense Question Chain`. We only implements `Combine Docs Chain`
+    # 
+    # `Condense Question Chain` is the part of the chain that takes the user's question
+    # to the chat history (memory) if the the chat history exists.
+    # 
+    # This `Condense Question Chain` is only used after the very first message of the conversation.
+    # So as soon as `Condense Question Chain` gets involved in the process, we can have the unexpected result.
+    # The trouble is the `Condense Question Chain` and `Combine Docs Chain` are same LLM and `StreamingHandler`
+    # we defined. In the `StreamingHandler` given to the OpenAI for the `callback`, as soon as the it gives us the answer,
+    # LLM executes `def on_llm_end(self, response, **kwargs): and then put `None` instead of token. Then it understands that
+    # the conversation is over.
+
+    # More specifically,
+    # We passed in the SteamingHandler to our `StreamableChain`
+    # We are defining our handler and passing it into the chain at call time
+    # When we call the chain, we are passing handler.
+    # It is kind of hard for ust to to avoid this kind of implementation
+    # because `task` is the requirement of how we have set everything up on the streaming side.
+    # In this case, the `StreamingHandler` takes effect on the all elements like retriever, llm, etc.
+    # Then `Condense Question Chain` will always work (We can't avoid it).
+
+    # So the solution is how we tell `StreamingHandler`, `LLM` or `Chain`, we do not want to listen the `Condense Question Chain`
+    # We want to only implements `Combined Docs Chain`.
+    # In our scenario, we will going to use additional LLM detached from `streamingHandler` which means `streaming=False`
+    # and then if the model with `streaming=False` comes in `def on_llm_end`, we will not put `None` value in the `Queue` in the `StreamingHandler`.
     return StreamingConversationalRetrievalChain.from_llm(
+        # When we use `llm`, it uses `Combine Docs Chain`. In this case, we can use `StreamingHandler`
         llm=llm,
+        # When we use `condense_question_llm: Optional[BaseLanguageModel] = None`, it uses `Condense Question Chain`,
+        #   In this case, we should not use streamingHandler to avoid `Condense Question Chain`
+        # Then we can set a new callback in `StreamingHandler`
+        condense_question_llm=condense_question_llm,
         memory=memory,
         retriever=retriever
     )
