@@ -1,0 +1,63 @@
+Please find the picture screen shot.
+We need to set `Components Map` to improve the documents returned by the user query.
+
+Having different versions of retrievers and LLMs allows for flexibility, experimentation, and optimization in various use cases.
+Here’s why you might need multiple versions:
+
+1️⃣ Different Retriever Configurations (e.g., pinecone_1, pinecone_2, pinecone_3)
+Retrievers fetch relevant documents from a vector database, and different configurations can be useful based on:
+
+🔹 Number of results (k)
+Some use cases need fewer but highly relevant results (k=2), while others might require more context (k=5 or more).
+Example:
+FAQ retrieval might need just top 1-2 results.
+A chatbot summarizing long documents might need top 5+ results.
+
+🔹 Different Embedding Models
+Some retrievers might use OpenAI’s text-embedding-ada-002, others might use Hugging Face embeddings.
+Example:
+pinecone_1: OpenAI embeddings
+pinecone_2: SentenceTransformers
+
+🔹 Different Vector Stores
+You might want to test FAISS vs. Pinecone vs. ChromaDB to see which performs better.
+
+🔹 Domain-Specific Tuning
+retriever_1 may work well for general Q&A, while retriever_2 might be fine-tuned for legal or medical documents.
+2️⃣ Different LLM Versions (e.g., llm_1, llm_2)
+LLMs process the retrieved context, and different versions allow:
+
+🔹 Cost vs. Performance Trade-offs
+Cheaper models (gpt-3.5-turbo, Mistral) for fast responses.
+More powerful models (gpt-4, Claude) for deep reasoning.
+
+
+llm_map = {
+    "llm_1": OpenAI(model="gpt-3.5-turbo"),
+    "llm_2": OpenAI(model="gpt-4"),
+}
+"llm_1" (cheaper, faster) for casual queries.
+"llm_2" (expensive, better reasoning) for complex tasks.
+
+🔹 Different Prompt Strategies
+llm_1: Concise answers
+llm_2: Step-by-step reasoning
+
+🔹 Fine-tuned vs. Base Models
+llm_1: General-purpose
+llm_2: Fine-tuned on customer support data
+
+3️⃣ Combining Different Retrievers and LLMs Dynamically
+You can mix & match retrievers and LLMs depending on the use case:
+
+selected_retriever = retriever_map["pinecone_1"]()
+selected_llm = llm_map["llm_1"]
+Example: Adaptive Retrieval + LLM Selection
+User asks a short query → retriever_1 (k=2) + llm_1 (GPT-3.5)
+User asks a long, complex query → retriever_2 (k=5) + llm_2 (GPT-4)
+
+🔹 TL;DR: Why Use Different Versions?
+✅ Optimization → Balance speed, cost, and accuracy
+✅ Customization → Different tasks need different models
+✅ Experiments → A/B test which setup works best
+✅ Scalability → Adapt based on query complexity

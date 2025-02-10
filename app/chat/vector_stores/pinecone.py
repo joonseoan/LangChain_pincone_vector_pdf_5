@@ -4,7 +4,7 @@ import os
 import pinecone
 # Langchain wrapper for pinecone client
 from langchain.vectorstores.pinecone import Pinecone
-# Imbeddings we are using
+# Embeddings we are using
 from app.chat.embeddings.openai import embeddings
 
 
@@ -22,7 +22,7 @@ pinecone.Pinecone(
 vector_store = Pinecone.from_existing_index(
   # pinecone index (docs)
   os.getenv('PINECONE_INDEX_NAME'),
-  # imbeddings
+  # embeddings
   embeddings,
 )
 
@@ -55,8 +55,15 @@ In LangChain, you can configure different retriever types based on your use case
 """
 
 # By using "pdf_id" we can scope the retriever to find the right answer from the user input.
-def build_retriever(chat_args):
-  search_kwargs = { "filter": { "pdf_id": chat_args.pdf_id }}
+def build_retriever(chat_args, k):
+  search_kwargs = {
+    "filter": { "pdf_id": chat_args.pdf_id },
+    # "k" specifies how many documents we want to have returned by any similarity search.
+    # In LangChain, similarity search is commonly used to retrieve documents that are most similar to a given user query. 
+    # By default k is 1 which means give us back one document
+    "k": k,
+  }
+  
   return vector_store.as_retriever(
     search_kwargs=search_kwargs,
   )
