@@ -1,3 +1,4 @@
+import random
 # To avoid `Condense Question Chain`
 from langchain.chat_models import ChatOpenAI
 # After step 1), 2), 3)
@@ -6,10 +7,50 @@ from app.chat.models import ChatArgs
 from app.chat.chains.retrieval import StreamingConversationalRetrievalChain
 
 # [build]
-from app.chat.vector_stores.pinecone import build_retriever
+# Since we use map instead of build_retriever directly
+# from app.chat.vector_stores.pinecone import build_retriever
+from app.chat.vector_stores import retriever_map
+
+
 # After step 1), 2), 3)
-from app.chat.llms.chatopenai import build_llm
-from app.chat.memories.sql_memory import build_memory
+# Since we use map instead of build_retriever directly
+# from app.chat.llms.chatopenai import build_llm
+from app.chat.llms import llm_map
+
+# Since we use map instead of build_retriever directly
+# from app.chat.memories.sql_memory import build_memory
+from app.chat.memories import memory_map
+
+from app.web.api import (
+    set_conversation_components,
+    get_conversation_components,    
+)
+
+from app.chat.score import random_component_by_score
+
+
+def select_component(
+    component_type, component_map, chat_args,
+):
+  components = get_conversation_components(
+     chat_args.conversation_id,
+  )
+
+  previous_component = components[component_type]
+
+  if previous_component:
+    builder = component_map[previous_component]
+    # [IMPORTANT]
+    # We can return multiple return values  
+    return previous_component, builder(chat_args)
+  else:
+    # list is like `Object`. So it can make the keys in Dict to list
+    # random_name = random.choice(list(component_map.keys()))
+    random_name = random_component_by_score(component_type, component_map)
+    builder = component_map[random_name]
+    # [IMPORTANT]
+    # We can return multiple return values  
+    return random_name, builder(chat_args)
 
 
 # `chat_args`: who are trying to generate some text for.
@@ -22,17 +63,52 @@ from app.chat.memories.sql_memory import build_memory
 # `chat_args` is implemented to customize the retriever in some way.
 # In our case, by using "pdf_id", we can scope the retriever.
 def build_chat(chat_args: ChatArgs):
+    # 2) Generalize for build_retriever, build_llm, and build_memory
+    # [IMPORTANT]
+    # We can get two returns at the same time.
+    retriever_name, retriever = select_component(
+       "retriever",
+       retriever_map,
+       chat_args,
+    ) 
+
+    llm_name, llm = select_component(
+       "llm",
+       llm_map,
+       chat_args,
+    )
+
+    memory_name, memory = select_component(
+       "memory",
+       memory_map,
+       chat_args,
+    )
+
+    # So it can be different in terms of each question.
+    print("utils name: ", f"{retriever_name},", f"{llm_name},", f"{memory_name}")
+
     # Now we got retriever from pincone with "pdf_id".
-    retriever =  build_retriever(chat_args)
+    # Since we use map instead of build directly
+    # retriever =  build_retriever(chat_args)
 
     # After step 1), 2), 3)
     # First LLM with `streaming=True` to use `Combined Docs Chain` only
-    llm = build_llm(chat_args)
+    # Since we use map instead of build directly
+    # llm = build_llm(chat_args)
 
     # Second LLM with `streaming=False`, not to use `Condense Question Chain`
     # Streaming false to avoid `Condense Question Chain`
     condense_question_llm = ChatOpenAI(streaming=False)
-    memory = build_memory(chat_args)
+
+    # Since we use map instead of build directly
+    # memory = build_memory(chat_args)
+
+    set_conversation_components(
+       conversation_id=chat_args.conversation_id,
+       llm=llm_name,
+       retriever=retriever_name,
+       memory=memory_name
+    )
 
     # Next week!!!!!!!!!!!!!!!!!!!!!1
     # What is retriever, what is chain? where they are working, app? langchain? or LLM?

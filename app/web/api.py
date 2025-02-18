@@ -43,6 +43,8 @@ def add_message_to_conversation(
     )
 
 
+# [IMPORTANT]
+# Dict[str, str]: Dictionary type. The keys are of type str (strings). he values are also of type str (strings).
 def get_conversation_components(conversation_id: str) -> Dict[str, str]:
     """
     Returns the components used in a conversation
@@ -50,6 +52,7 @@ def get_conversation_components(conversation_id: str) -> Dict[str, str]:
     conversation = Conversation.find_by(id=conversation_id)
     return {
         "llm": conversation.llm,
+        # It tells us what retriever was used if it was used
         "retriever": conversation.retriever,
         "memory": conversation.memory,
     }

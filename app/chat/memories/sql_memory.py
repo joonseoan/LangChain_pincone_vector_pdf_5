@@ -8,32 +8,35 @@ from app.web.api import (
   add_message_to_conversation,
 )
 
-# extends to `BaseChatMessageHistory`
-class SqlMessageHistory(BaseChatMessageHistory, BaseModel):
-  # `conversation_id` is from `new_chat` that is memorized `history`
-  # [IMPORTANT]
-  # Without constructor, the value should be assigned in instantiation
-  conversation_id: str
+from app.chat.memories.histories.sql_history import SqlMessageHistory
 
-  @property
-  def messages(self):
-    return get_messages_by_conversation_id(conversation_id=self.conversation_id)
+# Since we use `sql_history.py`
+# # extends to `BaseChatMessageHistory`
+# class SqlMessageHistory(BaseChatMessageHistory, BaseModel):
+#   # `conversation_id` is from `new_chat` that is memorized `history`
+#   # [IMPORTANT]
+#   # Without constructor, the value should be assigned in instantiation
+#   conversation_id: str
+
+#   @property
+#   def messages(self):
+#     return get_messages_by_conversation_id(conversation_id=self.conversation_id)
 
 
-  def add_message(self, message):
-    return add_message_to_conversation(
-      # conversation_id
-      conversation_id=self.conversation_id,
-      # human / ai
-      role=message.type,
-      # message
-      content=message.content,
-    )
+#   def add_message(self, message):
+#     return add_message_to_conversation(
+#       # conversation_id
+#       conversation_id=self.conversation_id,
+#       # human / ai
+#       role=message.type,
+#       # message
+#       content=message.content,
+#     )
   
 
-  # will not use this
-  def clear(self):
-    pass
+#   # will not use this
+#   def clear(self):
+#     pass
 
 
 def build_memory(chat_args):

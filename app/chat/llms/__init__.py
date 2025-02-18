@@ -1,3 +1,44 @@
+"""
+functools.partial
+The partial function from the functools module in Python is used to fix (or "freeze") 
+some arguments of a function, creating a new function with fewer parameters. 
+
+This is useful when you want to create specialized versions of a function without redefining it.
+
+Why Use partial?
+Pre-filling arguments: When you frequently call a function with the same arguments,
+you can create a new function with those arguments pre-filled.
+
+def power(base, exponent):
+    return base ** exponent
+
+# Create a new function that always squares the number
+square = partial(power, exponent=2)
+cube = partial(power, exponent=3)
+
+print(square(4))  # Output: 16 (4^2)
+print(cube(4))    # Output: 64 (4^3)
+
+
+Improving readability: Helps create more descriptive and concise functions.
+
+Working with callbacks: Useful when passing functions as arguments, especially when the target function expects fewer arguments.
+
+Adapting functions to APIs: Some libraries expect functions with a specific number of parameters, 
+and partial can modify function signatures accordingly.
+
+def multiply(x, y):
+    return x * y
+
+double = partial(multiply, y=2)  # Fix y=2
+
+numbers = [1, 2, 3, 4]
+doubled_numbers = list(map(double, numbers))  # Works like multiplying each number by 2
+print(doubled_numbers)  # Output: [2, 4, 6, 8]
+"""
+
+
+
 from functools import partial
 # Use relative path in `__init__.py`
 from .chatopenai import build_llm
