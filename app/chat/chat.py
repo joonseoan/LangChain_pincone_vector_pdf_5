@@ -1,10 +1,10 @@
-import random
 # To avoid `Condense Question Chain`
 from langchain.chat_models import ChatOpenAI
 # After step 1), 2), 3)
 from langchain.chains import ConversationalRetrievalChain
 from app.chat.models import ChatArgs
 from app.chat.chains.retrieval import StreamingConversationalRetrievalChain
+from datetime import datetime
 
 # [build]
 # Since we use map instead of build_retriever directly
@@ -27,6 +27,16 @@ from app.web.api import (
 )
 
 from app.chat.score import random_component_by_score
+
+
+# For tracing
+from app.chat.tracing.langfuse import langfuse
+from langfuse.model import CreateTrace
+
+
+print('CreateTrace.__annotations__ ----------> ', CreateTrace.__annotations__)
+print(dir(CreateTrace)) 
+print(CreateTrace.__fields__)
 
 
 def select_component(
@@ -84,6 +94,16 @@ def build_chat(chat_args: ChatArgs):
        chat_args,
     )
 
+    # Since we use map instead of build directly
+    # memory = build_memory(chat_args)
+
+    set_conversation_components(
+       conversation_id=chat_args.conversation_id,
+       llm=llm_name,
+       retriever=retriever_name,
+       memory=memory_name
+    )
+
     # So it can be different in terms of each question.
     print("utils name: ", f"{retriever_name},", f"{llm_name},", f"{memory_name}")
 
@@ -100,15 +120,18 @@ def build_chat(chat_args: ChatArgs):
     # Streaming false to avoid `Condense Question Chain`
     condense_question_llm = ChatOpenAI(streaming=False)
 
-    # Since we use map instead of build directly
-    # memory = build_memory(chat_args)
 
-    set_conversation_components(
-       conversation_id=chat_args.conversation_id,
-       llm=llm_name,
-       retriever=retriever_name,
-       memory=memory_name
+    # Tracing
+    trace = langfuse.trace(
+       CreateTrace(
+          id=chat_args.conversation_id,
+          startTime=datetime.utcnow().isoformat(),
+        #   timestamp=datetime.utcnow().isoformat(),
+          metadata=chat_args.metadata,
+          
+       ),
     )
+
 
     # Next week!!!!!!!!!!!!!!!!!!!!!1
     # What is retriever, what is chain? where they are working, app? langchain? or LLM?
@@ -151,7 +174,10 @@ def build_chat(chat_args: ChatArgs):
         # Then we can set a new callback in `StreamingHandler`
         condense_question_llm=condense_question_llm,
         memory=memory,
-        retriever=retriever
+        retriever=retriever,
+        # uses callback to to be triggered inside `StreamingConversationalRetrievalChain`
+        # back to ui and ask the question again.
+        callbacks=[trace.getNewHandler()],
     )
 
     # 1) Without streaming

@@ -1,6 +1,13 @@
 from langchain.memory import ConversationBufferWindowMemory
 from app.chat.memories.histories.sql_history import SqlMessageHistory
 
+# Adding another memory to have flexibilities of memories
+# and then have mapping into "
+# memory_map = {
+  # "sql_buffer_memory": build_memory,
+  # "sql_window_memory": window_buffer_memory_builder,
+# }
+# " 
 def window_buffer_memory_builder(chat_args):
   return ConversationBufferWindowMemory(
     memory_key="chat_history",
