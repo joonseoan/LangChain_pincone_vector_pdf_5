@@ -1,8 +1,11 @@
 from langchain.chains import ConversationalRetrievalChain
 from app.chat.chains.steamable import StreamableChain
+from app.chat.chains.traceable import TraceableChain
 
 
 # [IMPORTANT]
 # Using Mixin
-class StreamingConversationalRetrievalChain(StreamableChain, ConversationalRetrievalChain):
+class StreamingConversationalRetrievalChain(
+  TraceableChain, StreamableChain, ConversationalRetrievalChain
+):
   pass

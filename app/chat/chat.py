@@ -30,13 +30,13 @@ from app.chat.score import random_component_by_score
 
 
 # For tracing
-from app.chat.tracing.langfuse import langfuse
-from langfuse.model import CreateTrace
+# from app.chat.tracing.langfuse import langfuse
+# from langfuse.model import CreateTrace
 
 
-print('CreateTrace.__annotations__ ----------> ', CreateTrace.__annotations__)
-print(dir(CreateTrace)) 
-print(CreateTrace.__fields__)
+# print('CreateTrace.__annotations__ ----------> ', CreateTrace.__annotations__)
+# print(dir(CreateTrace)) 
+# print(CreateTrace.__fields__)
 
 
 def select_component(
@@ -121,16 +121,15 @@ def build_chat(chat_args: ChatArgs):
     condense_question_llm = ChatOpenAI(streaming=False)
 
 
-    # Tracing
-    trace = langfuse.trace(
-       CreateTrace(
-          id=chat_args.conversation_id,
-          startTime=datetime.utcnow().isoformat(),
-        #   timestamp=datetime.utcnow().isoformat(),
-          metadata=chat_args.metadata,
-          
-       ),
-    )
+   #  # Tracing
+   #  trace = langfuse.trace(
+   #     CreateTrace(
+   #       # one single conversation id generates one trace.
+   #       id=chat_args.conversation_id,
+   #       #  startTime=datetime.utcnow().isoformat(),
+   #       metadata=chat_args.metadata, 
+   #     ),
+   #  )
 
 
     # Next week!!!!!!!!!!!!!!!!!!!!!1
@@ -177,7 +176,8 @@ def build_chat(chat_args: ChatArgs):
         retriever=retriever,
         # uses callback to to be triggered inside `StreamingConversationalRetrievalChain`
         # back to ui and ask the question again.
-        callbacks=[trace.getNewHandler()],
+      #   callbacks=[trace.getNewHandler()],
+        metadata=chat_args.metadata,
     )
 
     # 1) Without streaming
